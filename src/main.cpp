@@ -2,94 +2,114 @@
 #include <string>
 #include "grafo_matriz.hpp"
 #include "grafo_lista.hpp"
+#include <stdexcept>
 
 using namespace std;
 
+using namespace std;
+
+namespace {
+
+void probarGrafoLista() {
+    cout << "=== PRUEBA: GrafoLista<int> (Dirigido) ===" << endl;
+    GrafoLista<int> gl(true, 4);
+
+    int v0 = gl.agregarVertice(10);
+    int v1 = gl.agregarVertice(20);
+    int v2 = gl.agregarVertice(30);
+
+    gl.agregarArista(v0, v1, 5.0);
+    gl.agregarArista(v1, v2, 10.0);
+
+    cout << "Capacidad inicial: " << gl.capacidadActual() << endl;
+    cout << "Grado de salida de v0: " << gl.gradoSalida(v0) << endl;
+    cout << "Grado de entrada de v2: " << gl.gradoEntrada(v2) << endl;
+    cout << "Existe arista v0 -> v1: " << gl.existeArista(v0, v1) << endl;
+    cout << "Peso arista v0 -> v1: " << gl.obtenerPeso(v0, v1) << endl;
+
+    gl.imprimir();
+    gl.recorridoBFS(v0);
+    gl.recorridoDFS(v0);
+    gl.caminoMasCorto(v0, v2);
+    cout << endl;
+}
+
+void probarGrafoMatriz() {
+    cout << "=== PRUEBA: GrafoMatriz<string> (No dirigido) ===" << endl;
+    GrafoMatriz<string> gm(false, 4);
+
+    int idxA = gm.agregarVertice("Maracaibo");
+    int idxB = gm.agregarVertice("Cabimas");
+    int idxC = gm.agregarVertice("Ciudad Ojeda");
+
+    cout << "Capacidad inicial: " << gm.capacidadActual() << endl;
+    cout << "Indice Maracaibo: " << idxA << ", Cabimas: " << idxB << endl;
+    cout << "Buscar Cabimas: " << gm.buscarVertice("Cabimas") << endl;
+
+    gm.agregarArista(idxA, idxB, 12.0);
+    gm.agregarArista(idxB, idxC, 8.0);
+    gm.eliminarArista(idxB, idxC);
+    gm.agregarArista(idxA, idxC, 25.0);
+
+    gm.eliminarVertice(idxB);
+    cout << "Vertices tras eliminar Cabimas: " << gm.totalVertices() << endl;
+
+    gm.imprimir();
+    gm.recorridoBFS(idxA);
+    gm.recorridoDFS(idxA);
+    cout << endl;
+}
+
+void probarCasosLimite() {
+    cout << "=== PRUEBA: Casos limite y validaciones ===" << endl;
+    GrafoMatriz<string> gmTest(true, 2);
+
+    int m0 = gmTest.agregarVertice("A");
+    int m1 = gmTest.agregarVertice("B");
+    int m2 = gmTest.agregarVertice("C"); 
+    int m3 = gmTest.agregarVertice("D"); 
+
+    gmTest.agregarArista(m0, m2, 50.0);
+    gmTest.agregarArista(m0, m1, 5.0);
+    gmTest.agregarArista(m1, m2, 4.0);
+
+    gmTest.caminoMasCorto(m0, m2); 
+    gmTest.caminoMasCorto(m0, m3); 
+    gmTest.caminoMasCorto(m1, m1); 
+
+    cout << "existeArista(-1, 0): " << gmTest.existeArista(-1, 0) << endl;
+
+    try {
+        gmTest.agregarArista(m0, m1, -2.0);
+    } catch (const invalid_argument& e) {
+        cout << "[OK peso negativo]: " << e.what() << endl;
+    }
+
+    try {
+        gmTest.obtenerPeso(m0, m3);
+    } catch (const runtime_error& e) {
+        cout << "[OK sin arista]: " << e.what() << endl;
+    }
+
+    try {
+        gmTest.recorridoBFS(99);
+    } catch (const out_of_range& e) {
+        cout << "[OK fuera de rango]: " << e.what() << endl;
+    }
+
+    gmTest.eliminarArista(m1, m2);
+    gmTest.caminoMasCorto(m0, m2); 
+}
+
+} 
+
 int main() {
     try {
-        GrafoMatriz<string> gm(false, 4);
-        GrafoLista<int> gl(true, 4);
-
-        cout << "Base de librerias de grafos inicializada correctamente." << endl;
-        cout << "Capacidad inicial GrafoMatriz<string>: " << gm.capacidadActual() << endl;
-        cout << "Capacidad inicial GrafoLista<int>: " << gl.capacidadActual() << endl;
-
-        //Prueba del commit de vertices
-        int idxA = gm.agregarVertice("Maracaibo");
-        int idxB = gm.agregarVertice("Cabimas");
-        cout << "Indice Maracaibo: " << idxA << ", Cabimas: " << idxB << endl;
-        cout << "Buscar Cabimas: " << gm.buscarVertice("Cabimas") << endl;
-        gm.eliminarVertice(idxB);
-        cout << "Vertices en gm tras eliminar Cabimas: " << gm.totalVertices() << endl;
-
-        //Prueba del commit de aristas
-        int v0 = gl.agregarVertice(10);
-        int v1 = gl.agregarVertice(20);
-        int v2 = gl.agregarVertice(30);
-
-        gl.agregarArista(0, 1, 5.0);
-        gl.agregarArista(1, 2, 10.0);
-        cout << "Grado de salida del vertice 0 en gl: " << gl.gradoSalida(v0) << endl;
-        cout << "Grado de entrada del vertice 2 en gl: " << gl.gradoEntrada(v2) << endl;
-        cout << "Existe arista de 0 a 1 en gl: " << gl.existeArista(v0, v1) << endl;
-        cout << "Peso de la arista de 0 a 1 en gl: " << gl.obtenerPeso(v0, v1) << endl;
-
-        //preba de recorridos
-        gl.recorridoBFS(v0);
-        gl.recorridoDFS(v0);
-
-        //prueba camino mas corto
-        gl.caminoMasCorto(v0, v2);
-
-        // [NUEVO - PRUEBA CASOS LIMITE]
-        std::cout << "\n--- PRUEBAS DE CASOS LIMITE ---" << std::endl;
-
-        GrafoMatriz<std::string> gmTest(true, 2); // Dirigido, capacidad inicial pequena (2)
-        int m0 = gmTest.agregarVertice("A");
-        int m1 = gmTest.agregarVertice("B");
-        int m2 = gmTest.agregarVertice("C"); // Fuerza crecimiento de capacidad
-        int m3 = gmTest.agregarVertice("D"); // Vertice aislado para probar sin camino
-
-        // Camino directo caro (50.0) vs camino alternativo barato (5.0 + 4.0 = 9.0)
-        gmTest.agregarArista(m0, m2, 50.0);
-        gmTest.agregarArista(m0, m1, 5.0);
-        gmTest.agregarArista(m1, m2, 4.0);
-
-        gmTest.imprimir();
-        gmTest.recorridoBFS(m0);
-        gmTest.recorridoDFS(m0);
-        gmTest.caminoMasCorto(m0, m2); // Debe elegir A -> B -> C con costo 9
-        gmTest.caminoMasCorto(m0, m3); // Sin camino hacia D
-        gmTest.caminoMasCorto(m1, m1); // Mismo origen y destino (costo 0)
-
-        std::cout << "existeArista(-1, 0): " << gmTest.existeArista(-1, 0) << std::endl;
-
-        // Probar excepciones esperadas
-        try {
-            gmTest.agregarArista(m0, m1, -2.0);
-        } catch (const std::invalid_argument& e) {
-            std::cout << "[OK peso negativo]: " << e.what() << std::endl;
-        }
-
-        try {
-            gmTest.obtenerPeso(m0, m3);
-        } catch (const std::runtime_error& e) {
-            std::cout << "[OK sin arista]: " << e.what() << std::endl;
-        }
-
-        try {
-            gmTest.recorridoBFS(99);
-        } catch (const std::out_of_range& e) {
-            std::cout << "[OK fuera de rango]: " << e.what() << std::endl;
-        }
-
-        // Eliminar arista y re-evaluar camino mas corto
-        gmTest.eliminarArista(m1, m2);
-        gmTest.caminoMasCorto(m0, m2); // Ahora solo queda la directa de costo 50
-        // [FIN NUEVO - PRUEBA CASOS LIMITE]
-
+        probarGrafoLista();
+        probarGrafoMatriz();
+        probarCasosLimite();
     } catch (const exception& e) {
-        cerr << "Error al inicializar: " << e.what() << endl;
+        cerr << "Error inesperado: " << e.what() << endl;
         return 1;
     }
 
