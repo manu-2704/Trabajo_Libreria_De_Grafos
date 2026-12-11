@@ -41,6 +41,53 @@ int main() {
         //prueba camino mas corto
         gl.caminoMasCorto(v0, v2);
 
+        // [NUEVO - PRUEBA CASOS LIMITE]
+        std::cout << "\n--- PRUEBAS DE CASOS LIMITE ---" << std::endl;
+
+        GrafoMatriz<std::string> gmTest(true, 2); // Dirigido, capacidad inicial pequena (2)
+        int m0 = gmTest.agregarVertice("A");
+        int m1 = gmTest.agregarVertice("B");
+        int m2 = gmTest.agregarVertice("C"); // Fuerza crecimiento de capacidad
+        int m3 = gmTest.agregarVertice("D"); // Vertice aislado para probar sin camino
+
+        // Camino directo caro (50.0) vs camino alternativo barato (5.0 + 4.0 = 9.0)
+        gmTest.agregarArista(m0, m2, 50.0);
+        gmTest.agregarArista(m0, m1, 5.0);
+        gmTest.agregarArista(m1, m2, 4.0);
+
+        gmTest.imprimir();
+        gmTest.recorridoBFS(m0);
+        gmTest.recorridoDFS(m0);
+        gmTest.caminoMasCorto(m0, m2); // Debe elegir A -> B -> C con costo 9
+        gmTest.caminoMasCorto(m0, m3); // Sin camino hacia D
+        gmTest.caminoMasCorto(m1, m1); // Mismo origen y destino (costo 0)
+
+        std::cout << "existeArista(-1, 0): " << gmTest.existeArista(-1, 0) << std::endl;
+
+        // Probar excepciones esperadas
+        try {
+            gmTest.agregarArista(m0, m1, -2.0);
+        } catch (const std::invalid_argument& e) {
+            std::cout << "[OK peso negativo]: " << e.what() << std::endl;
+        }
+
+        try {
+            gmTest.obtenerPeso(m0, m3);
+        } catch (const std::runtime_error& e) {
+            std::cout << "[OK sin arista]: " << e.what() << std::endl;
+        }
+
+        try {
+            gmTest.recorridoBFS(99);
+        } catch (const std::out_of_range& e) {
+            std::cout << "[OK fuera de rango]: " << e.what() << std::endl;
+        }
+
+        // Eliminar arista y re-evaluar camino mas corto
+        gmTest.eliminarArista(m1, m2);
+        gmTest.caminoMasCorto(m0, m2); // Ahora solo queda la directa de costo 50
+        // [FIN NUEVO - PRUEBA CASOS LIMITE]
+
     } catch (const exception& e) {
         cerr << "Error al inicializar: " << e.what() << endl;
         return 1;
