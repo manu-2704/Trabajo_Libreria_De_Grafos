@@ -241,6 +241,86 @@ public:
             std::cout << std::endl;
         }
     }
+
+    void recorridoBFS(int inicio) const {
+        if (!indiceValido(inicio)) {
+            throw std::out_of_range("Indice de inicio fuera de rango en recorridoBFS (GrafoMatriz).");
+        }
+
+        bool* visitado = new bool[cantidad];
+        int* cola = new int[cantidad];
+        for (int i = 0; i < cantidad; ++i) {
+            visitado[i] = false;
+        }
+
+        int frente = 0;
+        int fin = 0;
+        visitado[inicio] = true;
+        cola[fin++] = inicio;
+
+        std::cout << "BFS desde [" << inicio << "] " << vertices[inicio] << ": ";
+        bool primero = true;
+        while (frente < fin) {
+            int actual = cola[frente++];
+            if (!primero) {
+                std::cout << " -> ";
+            }
+            std::cout << "[" << actual << "] " << vertices[actual];
+            primero = false;
+
+            for (int j = 0; j < cantidad; ++j) {
+                if (matriz[actual][j] != SIN_ARISTA && !visitado[j]) {
+                    visitado[j] = true;
+                    cola[fin++] = j;
+                }
+            }
+        }
+        std::cout << std::endl;
+
+        delete[] cola;
+        delete[] visitado;
+    }
+
+    void recorridoDFS(int inicio) const {
+        if (!indiceValido(inicio)) {
+            throw std::out_of_range("Indice de inicio fuera de rango en recorridoDFS (GrafoMatriz).");
+        }
+
+        bool* visitado = new bool[cantidad];
+        int* pila = new int[cantidad];
+        for (int i = 0; i < cantidad; ++i) {
+            visitado[i] = false;
+        }
+
+        int tope = 0;
+        pila[tope++] = inicio;
+
+        std::cout << "DFS desde [" << inicio << "] " << vertices[inicio] << ": ";
+        bool primero = true;
+        while (tope > 0) {
+            int actual = pila[--tope];
+            if (visitado[actual]) {
+                continue;
+            }
+            visitado[actual] = true;
+
+            if (!primero) {
+                std::cout << " -> ";
+            }
+            std::cout << "[" << actual << "] " << vertices[actual];
+            primero = false;
+
+            for (int j = cantidad - 1; j >= 0; --j) {
+                if (matriz[actual][j] != SIN_ARISTA && !visitado[j]) {
+                    pila[tope++] = j;
+                }
+            }
+        }
+        std::cout << std::endl;
+
+        delete[] pila;
+        delete[] visitado;
+    }
 };
 
 #endif 

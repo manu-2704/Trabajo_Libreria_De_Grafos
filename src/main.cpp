@@ -34,6 +34,10 @@ int main() {
         cout << "Existe arista de 0 a 1 en gl: " << gl.existeArista(v0, v1) << endl;
         cout << "Peso de la arista de 0 a 1 en gl: " << gl.obtenerPeso(v0, v1) << endl;
 
+        //preba de recorridos
+        gl.recorridoBFS(v0);
+        gl.recorridoDFS(v0);
+
     } catch (const exception& e) {
         cerr << "Error al inicializar: " << e.what() << endl;
         return 1;

@@ -311,6 +311,107 @@ public:
             std::cout << std::endl;
         }
     }
+
+    void recorridoBFS(int inicio) const {
+        if (!indiceValido(inicio)) {
+            throw std::out_of_range("Indice de inicio fuera de rango en recorridoBFS (GrafoLista).");
+        }
+
+        bool* visitado = new bool[cantidad];
+        int* cola = new int[cantidad];
+        for (int i = 0; i < cantidad; ++i) {
+            visitado[i] = false;
+        }
+
+        int frente = 0;
+        int fin = 0;
+        visitado[inicio] = true;
+        cola[fin++] = inicio;
+
+        std::cout << "BFS desde [" << inicio << "] " << vertices[inicio] << ": ";
+        bool primero = true;
+        while (frente < fin) {
+            int actual = cola[frente++];
+            if (!primero) {
+                std::cout << " -> ";
+            }
+            std::cout << "[" << actual << "] " << vertices[actual];
+            primero = false;
+
+            NodoAdyacencia* vecino = listas[actual];
+            while (vecino != nullptr) {
+                int dest = vecino->destino;
+                if (!visitado[dest]) {
+                    visitado[dest] = true;
+                    cola[fin++] = dest;
+                }
+                vecino = vecino->siguiente;
+            }
+        }
+        std::cout << std::endl;
+
+        delete[] cola;
+        delete[] visitado;
+    }
+
+    void recorridoDFS(int inicio) const {
+        if (!indiceValido(inicio)) {
+            throw std::out_of_range("Indice de inicio fuera de rango en recorridoDFS (GrafoLista).");
+        }
+
+        bool* visitado = new bool[cantidad];
+        int* pila = new int[cantidad];
+        for (int i = 0; i < cantidad; ++i) {
+            visitado[i] = false;
+        }
+
+        int tope = 0;
+        pila[tope++] = inicio;
+
+        std::cout << "DFS desde [" << inicio << "] " << vertices[inicio] << ": ";
+        bool primero = true;
+        while (tope > 0) {
+            int actual = pila[--tope];
+            if (visitado[actual]) {
+                continue;
+            }
+            visitado[actual] = true;
+
+            if (!primero) {
+                std::cout << " -> ";
+            }
+            std::cout << "[" << actual << "] " << vertices[actual];
+            primero = false;
+
+            // Contar vecinos para apilar en orden directo sin recursion
+            int numVecinos = 0;
+            NodoAdyacencia* temp = listas[actual];
+            while (temp != nullptr) {
+                ++numVecinos;
+                temp = temp->siguiente;
+            }
+
+            if (numVecinos > 0) {
+                int* vecinos = new int[numVecinos];
+                int idxV = 0;
+                temp = listas[actual];
+                while (temp != nullptr) {
+                    vecinos[idxV++] = temp->destino;
+                    temp = temp->siguiente;
+                }
+                for (int k = numVecinos - 1; k >= 0; --k) {
+                    if (!visitado[vecinos[k]]) {
+                        pila[tope++] = vecinos[k];
+                    }
+                }
+                delete[] vecinos;
+            }
+        }
+        std::cout << std::endl;
+
+        delete[] pila;
+        delete[] visitado;
+    }
 };
 
 #endif 
