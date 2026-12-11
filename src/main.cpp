@@ -38,6 +38,9 @@ int main() {
         gl.recorridoBFS(v0);
         gl.recorridoDFS(v0);
 
+        //prueba camino mas corto
+        gl.caminoMasCorto(v0, v2);
+
     } catch (const exception& e) {
         cerr << "Error al inicializar: " << e.what() << endl;
         return 1;

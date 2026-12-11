@@ -3,6 +3,7 @@
 
 #include <iostream>
 #include <stdexcept>
+#include <limits>
 
 template <typename T>
 class GrafoLista {
@@ -411,6 +412,85 @@ public:
 
         delete[] pila;
         delete[] visitado;
+    }
+
+    void caminoMasCorto(int inicio, int destino) const {
+        if (!indiceValido(inicio) || !indiceValido(destino)) {
+            throw std::out_of_range("Indice de inicio o destino fuera de rango en caminoMasCorto (GrafoLista).");
+        }
+
+        const double INF = std::numeric_limits<double>::infinity();
+        double* dist = new double[cantidad];
+        int* padre = new int[cantidad];
+        bool* visitado = new bool[cantidad];
+
+        for (int i = 0; i < cantidad; ++i) {
+            dist[i] = INF;
+            padre[i] = -1;
+            visitado[i] = false;
+        }
+
+        dist[inicio] = 0.0;
+
+        for (int iter = 0; iter < cantidad; ++iter) {
+            int u = -1;
+            double mejorDist = INF;
+
+            for (int i = 0; i < cantidad; ++i) {
+                if (!visitado[i] && dist[i] < mejorDist) {
+                    mejorDist = dist[i];
+                    u = i;
+                }
+            }
+
+            if (u == -1 || mejorDist == INF) {
+                break;
+            }
+
+            visitado[u] = true;
+
+            NodoAdyacencia* vecino = listas[u];
+            while (vecino != nullptr) {
+                int v = vecino->destino;
+                double pesoArista = vecino->peso;
+                if (!visitado[v]) {
+                    double nuevaDist = dist[u] + pesoArista;
+                    if (nuevaDist < dist[v]) {
+                        dist[v] = nuevaDist;
+                        padre[v] = u;
+                    }
+                }
+                vecino = vecino->siguiente;
+            }
+        }
+
+        if (dist[destino] == INF) {
+            std::cout << "No existe camino de [" << inicio << "] " << vertices[inicio]
+                      << " a [" << destino << "] " << vertices[destino] << "." << std::endl;
+        } else {
+            int* ruta = new int[cantidad];
+            int pasos = 0;
+            for (int actual = destino; actual != -1; actual = padre[actual]) {
+                ruta[pasos++] = actual;
+            }
+
+            std::cout << "Camino mas corto de [" << inicio << "] " << vertices[inicio]
+                      << " a [" << destino << "] " << vertices[destino]
+                      << " (costo = " << dist[destino] << "): ";
+            for (int i = pasos - 1; i >= 0; --i) {
+                std::cout << "[" << ruta[i] << "] " << vertices[ruta[i]];
+                if (i > 0) {
+                    std::cout << " -> ";
+                }
+            }
+            std::cout << std::endl;
+
+            delete[] ruta;
+        }
+
+        delete[] visitado;
+        delete[] padre;
+        delete[] dist;
     }
 };
 
