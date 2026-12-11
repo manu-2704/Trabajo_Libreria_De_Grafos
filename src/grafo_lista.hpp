@@ -76,6 +76,36 @@ private:
         cantidad = copiar;
     }
 
+    void insertarEnLista(int origen, int destino, double peso) {
+        NodoAdyacencia* actual = listas[origen];
+        while (actual != nullptr) {
+            if (actual->destino == destino) {
+                actual->peso = peso;
+                return;
+            }
+            actual = actual->siguiente;
+        }
+        listas[origen] = new NodoAdyacencia(destino, peso, listas[origen]);
+    }
+
+    void quitarDeLista(int origen, int destino) {
+        NodoAdyacencia* actual = listas[origen];
+        NodoAdyacencia* anterior = nullptr;
+        while (actual != nullptr) {
+            if (actual->destino == destino) {
+                if (anterior == nullptr) {
+                    listas[origen] = actual->siguiente;
+                } else {
+                    anterior->siguiente = actual->siguiente;
+                }
+                delete actual;
+                return;
+            }
+            anterior = actual;
+            actual = actual->siguiente;
+        }
+    }
+
 public:
     explicit GrafoLista(bool esDirigido = false, int capacidadInicial = CAPACIDAD_INICIAL)
         : vertices(nullptr), listas(nullptr), cantidad(0), capacidad(0), dirigido(esDirigido) {
@@ -176,6 +206,109 @@ public:
                     nodo = nodo->siguiente;
                 }
             }
+        }
+    }
+
+    void agregarArista(int origen, int destino, double peso = 1.0) {
+        if (!indiceValido(origen) || !indiceValido(destino)) {
+            throw std::out_of_range("Indice de origen o destino fuera de rango en GrafoLista.");
+        }
+        if (peso < 0.0) {
+            throw std::invalid_argument("El peso de la arista no puede ser negativo.");
+        }
+
+        insertarEnLista(origen, destino, peso);
+        if (!dirigido) {
+            insertarEnLista(destino, origen, peso);
+        }
+    }
+
+    void eliminarArista(int origen, int destino) {
+        if (!indiceValido(origen) || !indiceValido(destino)) {
+            throw std::out_of_range("Indice de origen o destino fuera de rango al eliminar arista.");
+        }
+
+        quitarDeLista(origen, destino);
+        if (!dirigido) {
+            quitarDeLista(destino, origen);
+        }
+    }
+
+    bool existeArista(int origen, int destino) const {
+        if (!indiceValido(origen) || !indiceValido(destino)) {
+            return false;
+        }
+        NodoAdyacencia* actual = listas[origen];
+        while (actual != nullptr) {
+            if (actual->destino == destino) {
+                return true;
+            }
+            actual = actual->siguiente;
+        }
+        return false;
+    }
+
+    double obtenerPeso(int origen, int destino) const {
+        if (!indiceValido(origen) || !indiceValido(destino)) {
+            throw std::out_of_range("Indice de origen o destino fuera de rango al consultar peso.");
+        }
+        NodoAdyacencia* actual = listas[origen];
+        while (actual != nullptr) {
+            if (actual->destino == destino) {
+                return actual->peso;
+            }
+            actual = actual->siguiente;
+        }
+        throw std::runtime_error("No existe arista entre los vertices indicados.");
+    }
+
+    int gradoSalida(int idx) const {
+        if (!indiceValido(idx)) {
+            throw std::out_of_range("Indice de vertice fuera de rango al calcular grado de salida.");
+        }
+        int grado = 0;
+        NodoAdyacencia* actual = listas[idx];
+        while (actual != nullptr) {
+            ++grado;
+            actual = actual->siguiente;
+        }
+        return grado;
+    }
+
+    int gradoEntrada(int idx) const {
+        if (!indiceValido(idx)) {
+            throw std::out_of_range("Indice de vertice fuera de rango al calcular grado de entrada.");
+        }
+        int grado = 0;
+        for (int i = 0; i < cantidad; ++i) {
+            NodoAdyacencia* actual = listas[i];
+            while (actual != nullptr) {
+                if (actual->destino == idx) {
+                    ++grado;
+                }
+                actual = actual->siguiente;
+            }
+        }
+        return grado;
+    }
+
+    void imprimir() const {
+        std::cout << "=== GrafoLista (" << (dirigido ? "Dirigido" : "No Dirigido")
+                  << ", vertices: " << cantidad << ") ===" << std::endl;
+        for (int i = 0; i < cantidad; ++i) {
+            std::cout << "[" << i << "] " << vertices[i] << " -> ";
+            NodoAdyacencia* actual = listas[i];
+            if (actual == nullptr) {
+                std::cout << "sin conexiones";
+            }
+            while (actual != nullptr) {
+                std::cout << "(" << vertices[actual->destino] << ", peso=" << actual->peso << ")";
+                if (actual->siguiente != nullptr) {
+                    std::cout << ", ";
+                }
+                actual = actual->siguiente;
+            }
+            std::cout << std::endl;
         }
     }
 };

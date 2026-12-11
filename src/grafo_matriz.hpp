@@ -153,6 +153,94 @@ public:
 
         --cantidad;
     }
+
+    void agregarArista(int origen, int destino, double peso = 1.0) {
+        if (!indiceValido(origen) || !indiceValido(destino)) {
+            throw std::out_of_range("Indice de origen o destino fuera de rango en GrafoMatriz.");
+        }
+        if (peso < 0.0) {
+            throw std::invalid_argument("El peso de la arista no puede ser negativo.");
+        }
+
+        matriz[origen][destino] = peso;
+        if (!dirigido) {
+            matriz[destino][origen] = peso;
+        }
+    }
+
+    void eliminarArista(int origen, int destino) {
+        if (!indiceValido(origen) || !indiceValido(destino)) {
+            throw std::out_of_range("Indice de origen o destino fuera de rango al eliminar arista.");
+        }
+
+        matriz[origen][destino] = SIN_ARISTA;
+        if (!dirigido) {
+            matriz[destino][origen] = SIN_ARISTA;
+        }
+    }
+
+    bool existeArista(int origen, int destino) const {
+        if (!indiceValido(origen) || !indiceValido(destino)) {
+            return false;
+        }
+        return matriz[origen][destino] != SIN_ARISTA;
+    }
+
+    double obtenerPeso(int origen, int destino) const {
+        if (!indiceValido(origen) || !indiceValido(destino)) {
+            throw std::out_of_range("Indice de origen o destino fuera de rango al consultar peso.");
+        }
+        if (matriz[origen][destino] == SIN_ARISTA) {
+            throw std::runtime_error("No existe arista entre los vertices indicados.");
+        }
+        return matriz[origen][destino];
+    }
+
+    int gradoSalida(int idx) const {
+        if (!indiceValido(idx)) {
+            throw std::out_of_range("Indice de vertice fuera de rango al calcular grado de salida.");
+        }
+        int grado = 0;
+        for (int j = 0; j < cantidad; ++j) {
+            if (matriz[idx][j] != SIN_ARISTA) {
+                ++grado;
+            }
+        }
+        return grado;
+    }
+
+    int gradoEntrada(int idx) const {
+        if (!indiceValido(idx)) {
+            throw std::out_of_range("Indice de vertice fuera de rango al calcular grado de entrada.");
+        }
+        int grado = 0;
+        for (int i = 0; i < cantidad; ++i) {
+            if (matriz[i][idx] != SIN_ARISTA) {
+                ++grado;
+            }
+        }
+        return grado;
+    }
+
+    void imprimir() const {
+        std::cout << "=== GrafoMatriz (" << (dirigido ? "Dirigido" : "No Dirigido")
+                  << ", vertices: " << cantidad << ") ===" << std::endl;
+        for (int i = 0; i < cantidad; ++i) {
+            std::cout << "[" << i << "] " << vertices[i] << " -> ";
+            bool tieneVecinos = false;
+            for (int j = 0; j < cantidad; ++j) {
+                if (matriz[i][j] != SIN_ARISTA) {
+                    if (tieneVecinos) std::cout << ", ";
+                    std::cout << "(" << vertices[j] << ", peso=" << matriz[i][j] << ")";
+                    tieneVecinos = true;
+                }
+            }
+            if (!tieneVecinos) {
+                std::cout << "sin conexiones";
+            }
+            std::cout << std::endl;
+        }
+    }
 };
 
 #endif 

@@ -22,6 +22,18 @@ int main() {
         gm.eliminarVertice(idxB);
         cout << "Vertices en gm tras eliminar Cabimas: " << gm.totalVertices() << endl;
 
+        //Prueba del commit de aristas
+        int v0 = gl.agregarVertice(10);
+        int v1 = gl.agregarVertice(20);
+        int v2 = gl.agregarVertice(30);
+
+        gl.agregarArista(0, 1, 5.0);
+        gl.agregarArista(1, 2, 10.0);
+        cout << "Grado de salida del vertice 0 en gl: " << gl.gradoSalida(v0) << endl;
+        cout << "Grado de entrada del vertice 2 en gl: " << gl.gradoEntrada(v2) << endl;
+        cout << "Existe arista de 0 a 1 en gl: " << gl.existeArista(v0, v1) << endl;
+        cout << "Peso de la arista de 0 a 1 en gl: " << gl.obtenerPeso(v0, v1) << endl;
+
     } catch (const exception& e) {
         cerr << "Error al inicializar: " << e.what() << endl;
         return 1;
