@@ -111,6 +111,73 @@ public:
         }
         return vertices[idx];
     }
+
+    int buscarVertice(const T& dato) const {
+        for (int i = 0; i < cantidad; ++i) {
+            if (vertices[i] == dato) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    int agregarVertice(const T& dato) {
+        if (cantidad == capacidad) {
+            if (capacidad > (std::numeric_limits<int>::max() / 2)) {
+                throw std::overflow_error("Capacidad maxima alcanzada en GrafoLista.");
+            }
+            reservar(capacidad * 2);
+        }
+
+        int idx = cantidad;
+        vertices[idx] = dato;
+        listas[idx] = nullptr;
+        ++cantidad;
+        return idx;
+    }
+
+    void eliminarVertice(int idx) {
+        if (!indiceValido(idx)) {
+            throw std::out_of_range("Indice de vertice invalido al eliminar en GrafoLista.");
+        }
+
+        NodoAdyacencia* actual = listas[idx];
+        while (actual != nullptr) {
+            NodoAdyacencia* temp = actual;
+            actual = actual->siguiente;
+            delete temp;
+        }
+
+        for (int i = idx; i < cantidad - 1; ++i) {
+            vertices[i] = vertices[i + 1];
+            listas[i] = listas[i + 1];
+        }
+        listas[cantidad - 1] = nullptr;
+        --cantidad;
+
+        for (int i = 0; i < cantidad; ++i) {
+            NodoAdyacencia* nodo = listas[i];
+            NodoAdyacencia* prev = nullptr;
+            while (nodo != nullptr) {
+                if (nodo->destino == idx) {
+                    NodoAdyacencia* borrar = nodo;
+                    if (prev == nullptr) {
+                        listas[i] = nodo->siguiente;
+                    } else {
+                        prev->siguiente = nodo->siguiente;
+                    }
+                    nodo = nodo->siguiente;
+                    delete borrar;
+                } else {
+                    if (nodo->destino > idx) {
+                        nodo->destino -= 1;
+                    }
+                    prev = nodo;
+                    nodo = nodo->siguiente;
+                }
+            }
+        }
+    }
 };
 
 #endif 

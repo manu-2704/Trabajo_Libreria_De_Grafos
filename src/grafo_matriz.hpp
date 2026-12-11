@@ -97,6 +97,62 @@ public:
         }
         return vertices[idx];
     }
+
+    int buscarVertice(const T& dato) const {
+        for (int i = 0; i < cantidad; ++i) {
+            if (vertices[i] == dato) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    int agregarVertice(const T& dato) {
+        if (cantidad == capacidad) {
+            if (capacidad > (std::numeric_limits<int>::max() / 2)) {
+                throw std::overflow_error("Capacidad maxima alcanzada en GrafoMatriz.");
+            }
+            reservar(capacidad * 2);
+        }
+
+        int idx = cantidad;
+        vertices[idx] = dato;
+        for (int i = 0; i <= idx; ++i) {
+            matriz[idx][i] = SIN_ARISTA;
+            matriz[i][idx] = SIN_ARISTA;
+        }
+        ++cantidad;
+        return idx;
+    }
+
+    void eliminarVertice(int idx) {
+        if (!indiceValido(idx)) {
+            throw std::out_of_range("Indice de vertice invalido al eliminar en GrafoMatriz.");
+        }
+
+        for (int i = idx; i < cantidad - 1; ++i) {
+            vertices[i] = vertices[i + 1];
+        }
+
+        for (int i = idx; i < cantidad - 1; ++i) {
+            for (int j = 0; j < cantidad; ++j) {
+                matriz[i][j] = matriz[i + 1][j];
+            }
+        }
+
+        for (int i = 0; i < cantidad - 1; ++i) {
+            for (int j = idx; j < cantidad - 1; ++j) {
+                matriz[i][j] = matriz[i][j + 1];
+            }
+        }
+
+        for (int i = 0; i < cantidad; ++i) {
+            matriz[cantidad - 1][i] = SIN_ARISTA;
+            matriz[i][cantidad - 1] = SIN_ARISTA;
+        }
+
+        --cantidad;
+    }
 };
 
 #endif 

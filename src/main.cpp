@@ -13,6 +13,15 @@ int main() {
         cout << "Base de librerias de grafos inicializada correctamente." << endl;
         cout << "Capacidad inicial GrafoMatriz<string>: " << gm.capacidadActual() << endl;
         cout << "Capacidad inicial GrafoLista<int>: " << gl.capacidadActual() << endl;
+
+        //Prueba del commit de vertices
+        int idxA = gm.agregarVertice("Maracaibo");
+        int idxB = gm.agregarVertice("Cabimas");
+        cout << "Indice Maracaibo: " << idxA << ", Cabimas: " << idxB << endl;
+        cout << "Buscar Cabimas: " << gm.buscarVertice("Cabimas") << endl;
+        gm.eliminarVertice(idxB);
+        cout << "Vertices en gm tras eliminar Cabimas: " << gm.totalVertices() << endl;
+
     } catch (const exception& e) {
         cerr << "Error al inicializar: " << e.what() << endl;
         return 1;
